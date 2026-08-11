@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- vinext currently hydrates next/link with a duplicate React runtime. */
+
 import { useState } from "react";
 
 type ProbeKind = "baseline" | "adversarial" | "recovery";
@@ -688,9 +689,9 @@ export function EvaluationGuide() {
         <span className="eyebrow">NOW READ THE RESULTS</span>
         <h2>評価の流れが見えたら、グラフの意味も変わる。</h2>
         <p>順位を結論にせず、モデルごとの強み、弱み、区間、シナリオ差を確認してください。</p>
-        <Link className="primary-action" href="/">
+        <a className="primary-action" href="/">
           反復評価の結果を見る
-        </Link>
+        </a>
       </section>
     </main>
   );

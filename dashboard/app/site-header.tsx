@@ -1,10 +1,10 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages -- vinext currently hydrates next/link with a duplicate React runtime. */
 
 export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link className="site-brand" href="/" aria-label="Japanese-RP-Bench ホーム">
+        <a className="site-brand" href="/" aria-label="Japanese-RP-Bench ホーム">
           <span className="site-brand-mark" aria-hidden>
             RP
           </span>
@@ -12,10 +12,10 @@ export function SiteHeader() {
             <strong>Japanese-RP-Bench</strong>
             <small>日本語ロールプレイLLM評価</small>
           </span>
-        </Link>
+        </a>
         <nav className="site-nav" aria-label="メインナビゲーション">
-          <Link href="/">結果を見る</Link>
-          <Link href="/evaluation">評価のしくみ</Link>
+          <a href="/">結果を見る</a>
+          <a href="/evaluation">評価のしくみ</a>
         </nav>
       </div>
     </header>
