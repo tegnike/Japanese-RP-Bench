@@ -45,6 +45,11 @@ TWO_MODEL_EXTENSION_PLAN_PATH = (
     / "configs"
     / "opencode_luna_deepseek_flash_repeatability_extension_2026-08-10.json"
 )
+THREE_MODEL_EXTENSION_PLAN_PATH = (
+    REPO
+    / "configs"
+    / "opencode_kimi_minimax_qwen_plus_repeatability_extension_2026-08-11.json"
+)
 
 
 class OpenCodeChallengeRepeatabilityTests(unittest.TestCase):
@@ -117,6 +122,34 @@ class OpenCodeChallengeRepeatabilityTests(unittest.TestCase):
 
         with self.assertRaisesRegex(SchemaError, "registered_judge_outputs"):
             validate_extension_plan(REPO, TWO_MODEL_EXTENSION_PLAN_PATH, plan)
+
+    def test_three_model_extension_freezes_routes_overlap_and_counts(self) -> None:
+        plan = json.loads(THREE_MODEL_EXTENSION_PLAN_PATH.read_text(encoding="utf-8"))
+
+        result = validate_extension_plan(REPO, THREE_MODEL_EXTENSION_PLAN_PATH, plan)
+        schedule = build_extension_schedule(REPO, plan)
+
+        self.assertEqual(
+            result["targets"],
+            [
+                "opencode-go-kimi-k2.6",
+                "opencode-go-minimax-m2.7",
+                "opencode-go-qwen3.7-plus",
+            ],
+        )
+        self.assertEqual(result["conversations"], 180)
+        self.assertEqual(result["target_responses"], 810)
+        self.assertEqual(result["judge_outputs"], 2430)
+        self.assertEqual(result["rubric_version"], "challenge-judge-audit-v2.1")
+        self.assertTrue(all(len(jobs) == len(set(jobs)) == 18 for jobs in schedule["blocks"].values()))
+        self.assertEqual(
+            [(target["api_style"], target["reasoning"]) for target in plan["targets"]],
+            [("openai_chat", "low"), ("anthropic_messages", "low"), ("anthropic_messages", "low")],
+        )
+        self.assertEqual(
+            plan["judge_policy"]["target_judge_overlap_acknowledged"],
+            ["opencode-go-qwen3.7-plus|judge-opencode-qwen3.7-plus"],
+        )
 
     def test_combined_analysis_weights_parent_and_extension_judge_agreement(self) -> None:
         def summary(opportunities: int, rate: float, distance: float) -> dict:

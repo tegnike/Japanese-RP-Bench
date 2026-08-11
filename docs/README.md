@@ -47,6 +47,7 @@ Japanese-RP-Benchには、現行仕様、実行ガイド、日付時点の結果
 |---|---|
 | [`opencode-challenge-repeatability-results-2026-07-28.md`](opencode-challenge-repeatability-results-2026-07-28.md) | **現在の主結果**。11モデル×6シナリオ×10生成、v2.1で8,910 Judge出力完了 |
 | [`luna-deepseek-flash-repeatability-extension-plan-2026-08-10.md`](luna-deepseek-flash-repeatability-extension-plan-2026-08-10.md) | GPT-5.6 Luna・DeepSeek V4 Flash追加評価の事前登録、API経路、完全性条件 |
+| [`kimi-minimax-qwen-plus-repeatability-extension-plan-2026-08-11.md`](kimi-minimax-qwen-plus-repeatability-extension-plan-2026-08-11.md) | Kimi K2.6・MiniMax M2.7・Qwen3.7 Plus追加評価の事前登録、重複Judge注記、完全性条件 |
 | [`gpt-5.6-terra-luna-results-2026-07-25.md`](gpt-5.6-terra-luna-results-2026-07-25.md) | 過去の単回15モデル評価を構成した追加結果 |
 | [`claude-fable-5-results-2026-07-25.md`](claude-fable-5-results-2026-07-25.md) | 過去の単回参考値。1件を5回拒否後に除外し、残り35/36を完了 |
 | [`claude-sonnet-5-results-2026-07-25.md`](claude-sonnet-5-results-2026-07-25.md) | 過去の単回追加評価。36/36完了 |
