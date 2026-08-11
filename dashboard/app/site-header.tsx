@@ -14,8 +14,8 @@ export function SiteHeader() {
           </span>
         </a>
         <nav className="site-nav" aria-label="メインナビゲーション">
-          <a href="/">結果を見る</a>
-          <a href="/evaluation">評価のしくみ</a>
+          <a href="/">評価結果</a>
+          <a href="/evaluation">評価方法</a>
         </nav>
       </div>
     </header>

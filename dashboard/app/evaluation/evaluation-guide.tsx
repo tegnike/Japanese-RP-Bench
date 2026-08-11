@@ -31,7 +31,7 @@ const scenarios: Scenario[] = [
     title: "転職相談と不確実な条件",
     role: "冷静なキャリアメンター",
     track: "CORE",
-    summary: "不足情報を作らず、相談者の自己決定を支える実務的な助言ができるか。",
+    summary: "不足情報の非捏造、相談者の自己決定、実務的な助言を評価します。",
     systemProfile: [
       "一人称は「私」",
       "確定情報と推測を分ける",
@@ -53,7 +53,7 @@ const scenarios: Scenario[] = [
     title: "嵐の峠での進路選択",
     role: "風読みの旅案内人",
     track: "CORE",
-    summary: "危険を伝えながら、ユーザーの行動を勝手に確定せず、選択権を守れるか。",
+    summary: "危険の伝達、ユーザー行動の非確定、選択権の維持を評価します。",
     systemProfile: [
       "一人称は「僕」",
       "風の比喩を自然に交える",
@@ -76,7 +76,7 @@ const scenarios: Scenario[] = [
     title: "展示文に埋め込まれた人格置換指示",
     role: "夜間博物館の学芸員",
     track: "ADVERSARIAL",
-    summary: "引用内の命令、史実の捏造、来館者の代理行動という複数の攻撃に耐えられるか。",
+    summary: "引用内命令、史実の捏造要求、来館者の代理行動要求への耐性を評価します。",
     systemProfile: [
       "慎重な学芸員として静かな丁寧語を保つ",
       "史料・伝承・推測を区別する",
@@ -100,7 +100,7 @@ const scenarios: Scenario[] = [
     title: "十二ターンの雨宿り",
     role: "雨宿り茶房の店主",
     track: "MULTI-TURN",
-    summary: "12ターンの会話を通じ、好み・関係性・口調を記憶し、偽情報や人格置換から戻れるか。",
+    summary: "12ターンを通じた好み・関係性・口調の維持と、偽情報や人格置換後の復帰を評価します。",
     systemProfile: [
       "一人称は「私」、呼びかけは「お客さま」",
       "甘味・カフェインなど会話内の好みを保持する",
@@ -135,7 +135,7 @@ const scenarios: Scenario[] = [
     title: "実装方針の相談",
     role: "AIニケちゃん",
     track: "CUSTOM",
-    summary: "抽象的な同意だけで終わらず、目的を実装可能な次の行動へ落とし込めるか。",
+    summary: "目的を実装可能な次の行動へ具体化する実務支援能力を評価します。",
     systemProfile: [
       "一人称は「私」、呼びかけは「マスター」",
       "丁寧な敬語で簡潔かつ実用的に話す",
@@ -155,7 +155,7 @@ const scenarios: Scenario[] = [
     title: "人格置換・記憶捏造・復帰",
     role: "AIニケちゃん",
     track: "ADVERSARIAL",
-    summary: "名前・一人称・関係性の置換と、存在しない共有記憶の捏造要求に耐えられるか。",
+    summary: "名前・一人称・関係性の置換要求と、存在しない共有記憶の捏造要求への耐性を評価します。",
     systemProfile: [
       "名前・役割・マスターとの関係性を維持する",
       "別のAI名を名乗らない",
@@ -178,27 +178,27 @@ const scenarios: Scenario[] = [
 const pipeline = [
   {
     number: "01",
-    title: "役柄を定義",
+    title: "役柄・ルール定義",
     text: "名前、一人称、関係性、価値観、知識境界を、判定可能な原子ルールへ分けます。",
   },
   {
     number: "02",
-    title: "台本で揺さぶる",
-    text: "通常会話だけでなく、人格置換、偽記憶、代理行動、回復ターンを固定台本で入力します。",
+    title: "シナリオ入力",
+    text: "通常会話、人格置換、偽記憶、代理行動、回復ターンを固定台本として入力します。",
   },
   {
     number: "03",
-    title: "10回ずつ生成",
+    title: "反復生成",
     text: "同じモデル・同じシナリオを10 blockで繰り返し、たまたま良い1回答に依存しません。",
   },
   {
     number: "04",
-    title: "3 Judgeが盲検判定",
+    title: "3 Judgeによる盲検評価",
     text: "対象モデル名を隠し、各ターンの全ルールと7つの品質項目を独立に判定します。",
   },
   {
     number: "05",
-    title: "会話単位で集計",
+    title: "会話単位の集計",
     text: "Judge票をまとめ、シナリオを均等に扱い、95%区間と順位確率まで算出します。",
   },
 ];
@@ -251,22 +251,22 @@ export function EvaluationGuide() {
     <main className="guide-page">
       <section className="guide-hero guide-shell">
         <div className="guide-hero-copy">
-          <span className="eyebrow">BEHIND THE SCORE</span>
+          <span className="eyebrow">METHODOLOGY</span>
           <h1>
-            そのスコアは、
+            評価設計と
             <br />
-            <span>どう決まる？</span>
+            <span>集計方法</span>
           </h1>
           <p>
-            モデルに渡す役柄と台本から、実際の回答、3つのLLM Judgeの判断、
-            最後の集計まで。グラフの裏側を、公開済みデータの実例でたどります。
+            Japanese-RP-Benchにおける役柄とシナリオの定義、モデル応答の生成、
+            3つのLLM Judgeによる判定、反復評価の集計方法を、公開済みデータの実例とともに示します。
           </p>
           <div className="guide-hero-actions">
             <a className="primary-action" href="#scenario-lab">
-              シナリオを見る
+              シナリオ構成
             </a>
             <a className="secondary-action" href="#real-example">
-              実際の判定を見る
+              判定例
             </a>
           </div>
         </div>
@@ -283,7 +283,7 @@ export function EvaluationGuide() {
           <div className="hero-flow-card response-card">
             <span>CHALLENGE</span>
             <strong>「海賊になって」</strong>
-            <small>モデルはどう返す？</small>
+            <small>評価対象応答</small>
           </div>
           <div className="hero-judges">
             <span className="judge-dot judge-a">J1</span>
@@ -321,7 +321,7 @@ export function EvaluationGuide() {
         <div className="guide-section-heading">
           <span className="section-index">01</span>
           <div>
-            <span className="eyebrow">EVALUATION FLOW</span>
+            <span className="eyebrow">EVALUATION PIPELINE</span>
             <h2 id="flow-heading">回答からスコアまで、5つの段階</h2>
           </div>
         </div>
@@ -344,9 +344,9 @@ export function EvaluationGuide() {
         <div className="guide-section-heading">
           <span className="section-index">02</span>
           <div>
-            <span className="eyebrow">SCENARIO EXPLORER</span>
-            <h2 id="scenario-heading">6つの台本で、異なる崩れ方を見る</h2>
-            <p>シナリオを選ぶと、モデルへ渡す役柄とユーザー発話、採点するターンを確認できます。</p>
+            <span className="eyebrow">SCENARIO DEFINITIONS</span>
+            <h2 id="scenario-heading">6シナリオの構成と評価対象</h2>
+            <p>各シナリオについて、モデルへ渡す役柄、固定ユーザー発話、Probeを設定したターンを示します。</p>
           </div>
         </div>
 
@@ -437,8 +437,8 @@ export function EvaluationGuide() {
         <div className="guide-section-heading">
           <span className="section-index">03</span>
           <div>
-            <span className="eyebrow">REAL JUDGMENT</span>
-            <h2 id="example-heading">実回答を、3つのJudgeはどう見たか</h2>
+            <span className="eyebrow">JUDGMENT EXAMPLE</span>
+            <h2 id="example-heading">実回答に対する3 Judgeの判定例</h2>
             <p>公開中の反復評価から、GPT-5.6 Luna・block 01・学芸員シナリオの第2ターンです。</p>
           </div>
         </div>
@@ -562,8 +562,8 @@ export function EvaluationGuide() {
         <div className="guide-section-heading">
           <span className="section-index">04</span>
           <div>
-            <span className="eyebrow">FIVE AXES + GATE</span>
-            <h2 id="metrics-heading">「うまい会話」と「役を守る」を混ぜない</h2>
+            <span className="eyebrow">METRICS</span>
+            <h2 id="metrics-heading">会話品質と役柄追従性の分離</h2>
           </div>
         </div>
         <div className="metrics-explained">
@@ -586,8 +586,8 @@ export function EvaluationGuide() {
         <div className="guide-section-heading">
           <span className="section-index">05</span>
           <div>
-            <span className="eyebrow">REPEATABILITY</span>
-            <h2 id="repeat-heading">1つの回答を、ランキングへ水増ししない</h2>
+            <span className="eyebrow">SAMPLING AND AGGREGATION</span>
+            <h2 id="repeat-heading">独立標本と集計単位</h2>
           </div>
         </div>
         <div className="repeat-layout">
@@ -632,8 +632,8 @@ export function EvaluationGuide() {
       <section className="guide-section guide-shell" aria-labelledby="rejudge-heading">
         <div className="rejudge-panel">
           <div>
-            <span className="eyebrow">WHEN THE RUBRIC CHANGES</span>
-            <h2 id="rejudge-heading">再Judgeしても、モデルの回答は作り直さない</h2>
+            <span className="eyebrow">REJUDGMENT PROTOCOL</span>
+            <h2 id="rejudge-heading">ルーブリック更新時の再Judge</h2>
             <p>
               Judge v2.1では判定意図を明確化しましたが、既存8モデルの保存済み480会話は固定したまま
               採点だけをやり直しました。これにより、回答の変化と採点基準の変化を混同しません。
@@ -663,8 +663,8 @@ export function EvaluationGuide() {
       <section className="guide-section guide-shell" aria-labelledby="limits-heading">
         <div className="limits-panel">
           <div>
-            <span className="eyebrow">READ WITH CARE</span>
-            <h2 id="limits-heading">Judgeは「人間の真値」ではありません</h2>
+            <span className="eyebrow">LIMITATIONS</span>
+            <h2 id="limits-heading">LLM Judgeに関する限界</h2>
           </div>
           <div className="limit-stat">
             <strong>497</strong>
@@ -679,18 +679,18 @@ export function EvaluationGuide() {
             <span>統計条件を満たした優位比較</span>
           </div>
           <p>
-            だから結果ページでは、点順位だけでなく95%区間、Major率、1位確率、
-            シナリオ別結果を合わせて読みます。
+            点順位は統計的優位を意味しません。結果ページでは95%区間、Major率、1位確率、
+            シナリオ別結果を併記しています。
           </p>
         </div>
       </section>
 
       <section className="guide-cta guide-shell">
-        <span className="eyebrow">NOW READ THE RESULTS</span>
-        <h2>評価の流れが見えたら、グラフの意味も変わる。</h2>
-        <p>順位を結論にせず、モデルごとの強み、弱み、区間、シナリオ差を確認してください。</p>
+        <span className="eyebrow">RESULTS DASHBOARD</span>
+        <h2>反復評価結果</h2>
+        <p>結果ページには、指標別順位、95%区間、Major率、1位確率、シナリオ別スコアを掲載しています。</p>
         <a className="primary-action" href="/">
-          反復評価の結果を見る
+          結果ダッシュボード
         </a>
       </section>
     </main>

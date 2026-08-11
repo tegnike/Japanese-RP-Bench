@@ -14,20 +14,20 @@ export async function generateMetadata(): Promise<Metadata> {
   const imageUrl = `${protocol}://${host}/og.png`;
 
   return {
-    title: "評価のしくみ — Japanese-RP-Bench",
+    title: "評価方法 — Japanese-RP-Bench",
     description:
       "6つのシナリオ、モデルへの入力、3つのLLM Judge、スコア集計まで、Japanese-RP-Benchの評価過程を実例で解説します。",
     openGraph: {
-      title: "Japanese-RP-Bench — 評価のしくみ",
+      title: "Japanese-RP-Bench — 評価方法",
       description:
-        "ロール定義から会話生成、3 Judgeの判定、反復集計までを視覚的にたどれます。",
+        "ロール定義、会話生成、3 Judgeの判定、反復集計から構成される評価方法を説明します。",
       images: [{ url: imageUrl, width: 1734, height: 907 }],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
-      title: "Japanese-RP-Bench — 評価のしくみ",
-      description: "モデルに何を答えさせ、Judgeが何を見ているのかを実例で解説。",
+      title: "Japanese-RP-Bench — 評価方法",
+      description: "モデル入力、LLM Judgeの判定、スコア集計方法を実例とともに説明します。",
       images: [imageUrl],
     },
   };

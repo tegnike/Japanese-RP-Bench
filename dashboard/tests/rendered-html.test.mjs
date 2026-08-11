@@ -54,17 +54,21 @@ test("server-renders the evaluation methodology page", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>評価のしくみ — Japanese-RP-Bench<\/title>/i);
-  assert.match(html, /そのスコアは、/);
-  assert.match(html, /6つの台本で、異なる崩れ方を見る/);
+  assert.match(html, /<title>評価方法 — Japanese-RP-Bench<\/title>/i);
+  assert.match(html, /評価設計と/);
+  assert.match(html, /6シナリオの構成と評価対象/);
   assert.match(html, /GPT-5\.6 Luna・block 01/);
   assert.match(html, /GROK 4\.5/);
   assert.match(html, /HY3/);
   assert.match(html, /QWEN3\.7 PLUS/);
   assert.match(html, /0\.667/);
-  assert.match(html, /再Judgeしても、モデルの回答は作り直さない/);
-  assert.match(html, /Judgeは「人間の真値」ではありません/);
+  assert.match(html, /ルーブリック更新時の再Judge/);
+  assert.match(html, /LLM Judgeに関する限界/);
   assert.match(html, /href="\/evaluation"/);
+  assert.doesNotMatch(
+    html,
+    /どう決まる|異なる崩れ方を見る|どう見たか|うまい会話|水増ししない|グラフの意味も変わる|確認してください|NOW READ THE RESULTS|BEHIND THE SCORE/,
+  );
 });
 
 test("ships eleven repeated-evaluation models with uncertainty metadata", async () => {
