@@ -65,7 +65,7 @@ a {
   background: #242039;
   color: #b8b1ff;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -82,7 +82,7 @@ a {
 
 .site-brand small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .site-nav {
@@ -186,7 +186,7 @@ summary:focus-visible {
 
 .provider-filter > span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 select {
@@ -239,7 +239,7 @@ select {
 .metric-tabs small {
   opacity: 0.65;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .metric-explainer {
@@ -252,7 +252,7 @@ select {
   border: 1px solid var(--line);
   border-radius: 7px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .metric-explainer > span {
@@ -267,7 +267,7 @@ select {
 
 .metric-explainer strong {
   color: #b7efab;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .results-layout {
@@ -296,7 +296,7 @@ select {
   grid-template-columns: repeat(4, 1fr);
   color: #686d77;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .chart-scale span:last-child {
@@ -336,7 +336,7 @@ select {
 .chart-position {
   color: #747985;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .chart-model {
@@ -355,7 +355,7 @@ select {
 
 .chart-model strong {
   overflow: hidden;
-  font-size: 10px;
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -364,7 +364,7 @@ select {
   padding-left: 15px;
   color: #747985;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .provider-mark {
@@ -441,13 +441,13 @@ select {
 .chart-note {
   margin: 6px 5px 0;
   color: #737783;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
 }
 
 .detail-panel {
   padding: 14px;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.1;
 }
 
@@ -474,7 +474,7 @@ select {
 .provider-label {
   gap: 6px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -495,7 +495,7 @@ select {
 
 .summary-orb span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -524,7 +524,7 @@ select {
 .gate-grid span,
 .gate-grid small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -565,7 +565,7 @@ select {
   max-width: 220px;
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.25;
   text-align: right;
 }
@@ -594,7 +594,7 @@ select {
 .track-row > span:first-child,
 .legacy-row > span:first-child {
   color: #a1a5ae;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .axes-actions {
@@ -607,7 +607,7 @@ select {
 .axes-compare select {
   max-width: 165px;
   min-height: 28px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .metric-bars,
@@ -640,7 +640,7 @@ select {
 .track-value-stack small,
 .legacy-value-stack strong,
 .legacy-value-stack small {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -697,7 +697,7 @@ select {
   display: flex;
   gap: 14px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 
@@ -913,7 +913,7 @@ select {
 .conversation-meta span {
   color: #7e8490;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -924,7 +924,7 @@ select {
 
 .hero-flow-card small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .role-card {
@@ -977,7 +977,7 @@ select {
   border-radius: 50%;
   background: #181a20;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -1028,7 +1028,7 @@ select {
 
 .hero-facts span {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .guide-section {
@@ -1052,7 +1052,7 @@ select {
   border-radius: 50%;
   color: #9a91f5;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .guide-section-heading h2,
@@ -1153,7 +1153,7 @@ select {
 .scenario-tabs small {
   color: #686e78;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .scenario-tabs span {
@@ -1190,7 +1190,7 @@ select {
 .role-brief-heading > span:last-child {
   color: var(--muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .track-chip {
@@ -1199,7 +1199,7 @@ select {
   border-radius: 99px;
   color: #aaa3ff;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -1229,7 +1229,7 @@ select {
   margin-bottom: 8px;
   color: #777d88;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
+  font-size: 11px;
   text-transform: uppercase;
 }
 
@@ -1248,7 +1248,7 @@ select {
   padding: 7px 0 7px 15px;
   border-top: 1px solid #282b32;
   color: #aeb1ba;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
 }
 
@@ -1266,7 +1266,7 @@ select {
 .role-brief .role-brief-note {
   margin-top: 18px;
   color: #737984;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .turn-script {
@@ -1304,7 +1304,7 @@ select {
   align-items: center;
   gap: 5px;
   color: #9297a1;
-  font-size: 8px;
+  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -1317,7 +1317,7 @@ select {
   border: 1px solid;
   border-radius: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 7px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 800;
 }
@@ -1362,13 +1362,13 @@ select {
 .turn-number {
   color: #747985;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .turn-script li p {
   margin: 0;
   color: #c5c7cd;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
@@ -1400,7 +1400,7 @@ select {
 .conversation-meta strong {
   color: #8e939e;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .message {
@@ -1413,7 +1413,7 @@ select {
   display: block;
   margin-bottom: 8px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -1459,7 +1459,7 @@ select {
 .example-footnote {
   margin: 18px 0 0;
   color: #888e99;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -1484,26 +1484,26 @@ select {
 .judgment-card span {
   color: #90959f;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
 .judgment-card strong {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .judgment-card p {
   margin: 16px 0 12px;
   color: #b5b9c1;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.65;
 }
 
 .judgment-card small {
   color: #6f747e;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .verdict-pass {
@@ -1544,7 +1544,7 @@ select {
   border: 1px solid;
   border-radius: 5px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
   font-style: normal;
   font-weight: 800;
 }
@@ -1562,7 +1562,7 @@ select {
 .aggregation-formula b {
   color: #626773;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .aggregation-formula > strong {
@@ -1583,7 +1583,7 @@ select {
 .aggregation-notes p {
   margin: 0;
   color: #979ca6;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -1621,7 +1621,7 @@ select {
 
 .example-score-strip span {
   color: #7e838e;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .example-score-strip strong {
@@ -1651,7 +1651,7 @@ select {
 .metric-definition > span {
   color: #838892;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
 }
 
@@ -1663,7 +1663,7 @@ select {
 .metric-definition p {
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -1720,7 +1720,7 @@ select {
 
 .repeat-chain span {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .repeat-chain > b {
@@ -1749,14 +1749,14 @@ select {
 .repeat-rules span {
   color: #aaa4ed;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
 }
 
 .repeat-rules p {
   margin: 8px 0 0;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.7;
 }
 
@@ -1792,13 +1792,13 @@ select {
   gap: 12px;
   border-bottom: 1px solid var(--line);
   color: #c0c3ca;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .rejudge-panel li span {
   color: #8279d8;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 8px;
+  font-size: 11px;
 }
 
 .limits-panel {
@@ -1833,7 +1833,7 @@ select {
 
 .limit-stat span {
   color: #969aa3;
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
@@ -1841,7 +1841,7 @@ select {
   grid-column: 2 / -1;
   margin: -12px 0 0;
   color: #989ca5;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -1959,7 +1959,7 @@ select {
 
   .site-nav a {
     padding: 8px;
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .guide-shell {
@@ -2140,7 +2140,7 @@ select {
   }
 
   .site-brand strong {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .site-nav {
@@ -2153,7 +2153,7 @@ select {
   }
 
   .scenario-tabs span {
-    font-size: 9px;
+    font-size: 11px;
   }
 
   .aggregation-formula {
@@ -2228,7 +2228,7 @@ select {
   }
 
   .chart-model strong {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .chart-value {

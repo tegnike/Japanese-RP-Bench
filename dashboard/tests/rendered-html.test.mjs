@@ -97,3 +97,16 @@ test("ships eleven repeated-evaluation models with uncertainty metadata", async 
   assert.doesNotMatch(dashboard, /legacyDimensions|正式順位|providerOptions/);
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
 });
+
+test("keeps every explicit font size at or above eleven pixels", async () => {
+  const css = await readFile(new URL("../app/globals.css", import.meta.url), "utf8");
+  const pixelSizes = [...css.matchAll(/font-size:\s*([\d.]+)px/g)].map(
+    (match) => Number(match[1]),
+  );
+
+  assert.ok(pixelSizes.length > 0);
+  assert.deepEqual(
+    pixelSizes.filter((size) => size < 11),
+    [],
+  );
+});
