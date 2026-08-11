@@ -1,7 +1,8 @@
 # Japanese-RP-Bench Results Dashboard
 
 Japanese-RP-Bench v2の最新正式結果を、指標別グラフ、モデル詳細、2モデル比較で
-確認するローカルWebダッシュボードです。
+確認するローカルWebダッシュボードです。`/evaluation`では、6シナリオの台本、モデルへの
+入力、実際の回答、3 Judgeの判定、スコア集計と再Judgeの流れを視覚的に確認できます。
 
 ## 起動
 

@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-async function render() {
+async function render(pathname = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", {
+    new Request(`http://localhost${pathname}`, {
       headers: { accept: "text/html" },
     }),
     {
@@ -46,6 +46,25 @@ test("server-renders the benchmark dashboard", async () => {
     html,
     /正式順位|Claude Fable 5|REPEATED BENCHMARK|EXPLORE THE RESULTS|codex-preview|react-loading-skeleton|Your site is taking shape/,
   );
+});
+
+test("server-renders the evaluation methodology page", async () => {
+  const response = await render("/evaluation");
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+
+  const html = await response.text();
+  assert.match(html, /<title>評価のしくみ — Japanese-RP-Bench<\/title>/i);
+  assert.match(html, /そのスコアは、/);
+  assert.match(html, /6つの台本で、異なる崩れ方を見る/);
+  assert.match(html, /GPT-5\.6 Luna・block 01/);
+  assert.match(html, /GROK 4\.5/);
+  assert.match(html, /HY3/);
+  assert.match(html, /QWEN3\.7 PLUS/);
+  assert.match(html, /0\.667/);
+  assert.match(html, /再Judgeしても、モデルの回答は作り直さない/);
+  assert.match(html, /Judgeは「人間の真値」ではありません/);
+  assert.match(html, /href="\/evaluation"/);
 });
 
 test("ships eleven repeated-evaluation models with uncertainty metadata", async () => {
