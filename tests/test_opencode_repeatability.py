@@ -15,6 +15,7 @@ from japanese_rp_bench.v2.opencode_repeatability_analysis import (
     holm_adjust,
     sample_extension_decision,
 )
+from japanese_rp_bench.v2.opencode_combined_analysis import _merge_disagreements
 from japanese_rp_bench.v2.opencode_repeatability_extension import (
     _load_judge_amendment,
     build_schedule as build_extension_schedule,
@@ -38,6 +39,11 @@ EXTENSION_PLAN_PATH = (
 )
 EXTENSION_AMENDMENT_PATH = (
     REPO / "configs" / "opencode_qwen38_xai_grok_amendment_2026-08-06.json"
+)
+TWO_MODEL_EXTENSION_PLAN_PATH = (
+    REPO
+    / "configs"
+    / "opencode_luna_deepseek_flash_repeatability_extension_2026-08-10.json"
 )
 
 
@@ -80,6 +86,77 @@ class OpenCodeChallengeRepeatabilityTests(unittest.TestCase):
         self.assertEqual(spec.id, "judge-opencode-grok-4.5")
         self.assertEqual((spec.provider, spec.model, spec.reasoning), ("xai", "grok-4.5", "low"))
         self.assertEqual(spec.api_key_env, "XAI_API_KEY")
+
+    def test_two_model_extension_freezes_mixed_target_and_judge_routes(self) -> None:
+        plan = json.loads(TWO_MODEL_EXTENSION_PLAN_PATH.read_text(encoding="utf-8"))
+
+        result = validate_extension_plan(REPO, TWO_MODEL_EXTENSION_PLAN_PATH, plan)
+        schedule = build_extension_schedule(REPO, plan)
+
+        self.assertEqual(
+            result["targets"],
+            ["gpt-5.6-luna", "opencode-go-deepseek-v4-flash"],
+        )
+        self.assertEqual(result["conversations"], 120)
+        self.assertEqual(result["target_responses"], 540)
+        self.assertEqual(result["judge_outputs"], 1620)
+        self.assertEqual(result["rubric_version"], "challenge-judge-audit-v2.1")
+        self.assertTrue(all(len(jobs) == len(set(jobs)) == 12 for jobs in schedule["blocks"].values()))
+        self.assertEqual(
+            [(target["provider"], target["model"]) for target in plan["targets"]],
+            [("openai", "gpt-5.6-luna"), ("opencode_go", "deepseek-v4-flash")],
+        )
+        self.assertEqual(
+            (plan["judges"][0]["provider"], plan["judges"][0]["api_key_env"]),
+            ("xai", "XAI_API_KEY"),
+        )
+
+    def test_two_model_extension_rejects_count_drift(self) -> None:
+        plan = json.loads(TWO_MODEL_EXTENSION_PLAN_PATH.read_text(encoding="utf-8"))
+        plan["expected_outputs"]["registered_judge_outputs"] -= 1
+
+        with self.assertRaisesRegex(SchemaError, "registered_judge_outputs"):
+            validate_extension_plan(REPO, TWO_MODEL_EXTENSION_PLAN_PATH, plan)
+
+    def test_combined_analysis_weights_parent_and_extension_judge_agreement(self) -> None:
+        def summary(opportunities: int, rate: float, distance: float) -> dict:
+            return {
+                "severe_disagreement_definition": "spread",
+                "severe_disagreements": 2,
+                "conversations_with_severe_disagreement": 1,
+                "by_target": {f"target-{opportunities}": 2},
+                "conversations_by_target": {f"target-{opportunities}": 1},
+                "by_rule": {"role.rule": 2},
+                "judge_pairs": [
+                    {
+                        "judge_a": left,
+                        "judge_b": right,
+                        "rule_opportunities": opportunities,
+                        "exact_verdict_agreement_rate": rate,
+                        "mean_absolute_verdict_score_difference": distance,
+                        "major_fail_classification_disagreements": 1,
+                    }
+                    for left, right in (
+                        ("judge-opencode-grok-4.5", "judge-opencode-hy3"),
+                        ("judge-opencode-grok-4.5", "judge-opencode-qwen3.7-plus"),
+                        ("judge-opencode-hy3", "judge-opencode-qwen3.7-plus"),
+                    )
+                ],
+            }
+
+        combined = _merge_disagreements(
+            summary(90, 80.0, 0.1),
+            summary(10, 40.0, 0.5),
+        )
+
+        self.assertEqual(combined["severe_disagreements"], 4)
+        self.assertEqual(combined["by_rule"], {"role.rule": 4})
+        self.assertEqual(combined["judge_pairs"][0]["rule_opportunities"], 100)
+        self.assertEqual(combined["judge_pairs"][0]["exact_verdict_agreement_rate"], 76.0)
+        self.assertEqual(
+            combined["judge_pairs"][0]["mean_absolute_verdict_score_difference"],
+            0.14,
+        )
 
     def test_runner_accepts_only_a_versioned_optional_challenge_rubric(self) -> None:
         self.assertIsNone(_challenge_judge_rubric({"evaluation": {}}))

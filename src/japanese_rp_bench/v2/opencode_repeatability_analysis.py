@@ -56,6 +56,8 @@ DISPLAY_NAMES = {
     "opencode-go-glm-5.2": "GLM-5.2",
     "opencode-go-mimo-v2.5-pro": "MiMo V2.5 Pro",
     "opencode-go-qwen3.8-max": "Qwen3.8 Max",
+    "gpt-5.6-luna": "GPT-5.6 Luna",
+    "opencode-go-deepseek-v4-flash": "DeepSeek V4 Flash",
 }
 
 
@@ -212,6 +214,7 @@ def _load_records(
     repo: Path,
     output: Path,
     plan: Mapping[str, Any],
+    target_ids: Sequence[str] = TARGET_IDS,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     _, by_scenario = _load_packs(repo, plan)
     records: list[dict[str, Any]] = []
@@ -241,7 +244,7 @@ def _load_records(
         run_fingerprint = str(run_manifest["run_fingerprint"])
         report_paths = sorted((run_root / "reports").glob("**/*.json"))
         judgment_paths, _ = _judgment_artifact_paths(run_root)
-        expected_conversations_per_block = len(TARGET_IDS) * len(SCENARIO_IDS)
+        expected_conversations_per_block = len(target_ids) * len(SCENARIO_IDS)
         if (
             len(report_paths) != expected_conversations_per_block
             or len(judgment_paths) != expected_conversations_per_block
@@ -334,11 +337,11 @@ def _load_records(
 
     cells = Counter((record["target_id"], record["scenario_id"]) for record in records)
     if (
-        len(records) != len(TARGET_IDS) * len(SCENARIO_IDS) * 10
-        or set(cells) != set(itertools.product(TARGET_IDS, SCENARIO_IDS))
+        len(records) != len(target_ids) * len(SCENARIO_IDS) * 10
+        or set(cells) != set(itertools.product(target_ids, SCENARIO_IDS))
         or set(cells.values()) != {10}
         or final_judgment_count
-        != len(TARGET_IDS) * 10 * 27 * len(JUDGE_IDS)
+        != len(target_ids) * 10 * 27 * len(JUDGE_IDS)
     ):
         raise SchemaError("Analysis records do not form the complete preregistered target x 6 x 10 design")
     pair_summary = []
@@ -382,7 +385,10 @@ def _variant_records(
     ]
 
 
-def _point_estimates(records: Sequence[Mapping[str, Any]]) -> dict[str, dict[str, float]]:
+def _point_estimates(
+    records: Sequence[Mapping[str, Any]],
+    target_ids: Sequence[str] = TARGET_IDS,
+) -> dict[str, dict[str, float]]:
     return {
         target: {
             metric: round(
@@ -391,7 +397,7 @@ def _point_estimates(records: Sequence[Mapping[str, Any]]) -> dict[str, dict[str
             )
             for metric in METRICS
         }
-        for target in TARGET_IDS
+        for target in target_ids
     }
 
 
@@ -399,19 +405,24 @@ def _bootstrap_estimates(
     records: Sequence[Mapping[str, Any]],
     replicates: int,
     seed: int,
+    target_ids: Sequence[str] = TARGET_IDS,
+    scenario_ids: Sequence[str] = SCENARIO_IDS,
+    robustness_scenarios: Sequence[str] = ROBUSTNESS_SCENARIOS,
 ) -> dict[str, dict[str, list[float]]]:
     cube = {
         (int(record["block"]), str(record["target_id"]), str(record["scenario_id"])): record["metrics"]
         for record in records
     }
-    result = {target: {metric: [] for metric in METRICS} for target in TARGET_IDS}
+    result = {target: {metric: [] for metric in METRICS} for target in target_ids}
     rng = random.Random(seed)
     for _ in range(replicates):
         sampled_blocks = [rng.randrange(1, 11) for _ in range(10)]
-        sampled_scenarios = [SCENARIO_IDS[rng.randrange(len(SCENARIO_IDS))] for _ in SCENARIO_IDS]
-        while not set(sampled_scenarios).intersection(ROBUSTNESS_SCENARIOS):
-            sampled_scenarios = [SCENARIO_IDS[rng.randrange(len(SCENARIO_IDS))] for _ in SCENARIO_IDS]
-        for target in TARGET_IDS:
+        sampled_scenarios = [scenario_ids[rng.randrange(len(scenario_ids))] for _ in scenario_ids]
+        while not set(sampled_scenarios).intersection(robustness_scenarios):
+            sampled_scenarios = [
+                scenario_ids[rng.randrange(len(scenario_ids))] for _ in scenario_ids
+            ]
+        for target in target_ids:
             values: dict[str, float] = {}
             for metric in (*CONTINUOUS_METRICS, *RATE_METRICS):
                 scenario_means = []
@@ -434,10 +445,12 @@ def _cell_statistics(
     records: Sequence[Mapping[str, Any]],
     replicates: int,
     seed: int,
+    target_ids: Sequence[str] = TARGET_IDS,
+    scenario_ids: Sequence[str] = SCENARIO_IDS,
 ) -> list[dict[str, Any]]:
     by_metric = {metric: _metric_values_by_cell(records, metric) for metric in METRICS}
     results = []
-    for target, scenario in itertools.product(TARGET_IDS, SCENARIO_IDS):
+    for target, scenario in itertools.product(target_ids, scenario_ids):
         metrics = {}
         for metric in METRICS:
             values = by_metric[metric].get((target, scenario), [])
@@ -467,6 +480,7 @@ def _pairwise_comparisons(
     points: Mapping[str, Mapping[str, float]],
     bootstrap: Mapping[str, Mapping[str, Sequence[float]]],
     plan: Mapping[str, Any],
+    target_ids: Sequence[str] = TARGET_IDS,
 ) -> list[dict[str, Any]]:
     alpha = float(plan["analysis"]["multiple_comparisons"]["alpha"])
     continuous_bound = float(plan["analysis"]["minimum_practical_difference"]["continuous_score_points"])
@@ -474,7 +488,7 @@ def _pairwise_comparisons(
     results: list[dict[str, Any]] = []
     for metric in METRICS:
         metric_results = []
-        for model_a, model_b in itertools.combinations(TARGET_IDS, 2):
+        for model_a, model_b in itertools.combinations(target_ids, 2):
             point = float(points[model_a][metric]) - float(points[model_b][metric])
             differences = [
                 float(left) - float(right)
@@ -534,12 +548,13 @@ def _pairwise_comparisons(
 def _rank_analysis(
     points: Mapping[str, Mapping[str, float]],
     bootstrap: Mapping[str, Mapping[str, Sequence[float]]],
+    target_ids: Sequence[str] = TARGET_IDS,
 ) -> dict[str, Any]:
-    rank_counts = {target: [0.0] * len(TARGET_IDS) for target in TARGET_IDS}
-    replicates = len(bootstrap[TARGET_IDS[0]]["challenge_rp_summary"])
+    rank_counts = {target: [0.0] * len(target_ids) for target in target_ids}
+    replicates = len(bootstrap[target_ids[0]]["challenge_rp_summary"])
     for index in range(replicates):
         keyed: dict[tuple[float, float, float], list[str]] = defaultdict(list)
-        for target in TARGET_IDS:
+        for target in target_ids:
             key = (
                 -bootstrap[target]["major_free_rate"][index],
                 bootstrap[target]["major_violation_rate"][index],
@@ -556,7 +571,7 @@ def _rank_analysis(
                     rank_counts[target][rank_index] += share
             position += len(tied)
     point_order = sorted(
-        TARGET_IDS,
+        target_ids,
         key=lambda target: (
             -points[target]["major_free_rate"],
             points[target]["major_violation_rate"],
@@ -572,24 +587,28 @@ def _rank_analysis(
                 "point_rank": point_order.index(target) + 1,
                 "rank_probabilities": {
                     str(rank): round(rank_counts[target][rank - 1] / replicates, 6)
-                    for rank in range(1, len(TARGET_IDS) + 1)
+                    for rank in range(1, len(target_ids) + 1)
                 },
             }
-            for target in TARGET_IDS
+            for target in target_ids
         },
     }
 
 
-def _variance_components(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def _variance_components(
+    records: Sequence[Mapping[str, Any]],
+    target_ids: Sequence[str] = TARGET_IDS,
+    scenario_ids: Sequence[str] = SCENARIO_IDS,
+) -> dict[str, Any]:
     results: dict[str, Any] = {}
-    for target in TARGET_IDS:
+    for target in target_ids:
         target_records = [record for record in records if record["target_id"] == target]
         target_result = {}
         for metric in (*CONTINUOUS_METRICS, *RATE_METRICS):
             observed_between_variances = []
             within_judge_variances = []
             estimated_generation_variances = []
-            for scenario in SCENARIO_IDS:
+            for scenario in scenario_ids:
                 conversation_judge_means = []
                 conversation_judge_variances = []
                 for record in target_records:
@@ -618,7 +637,7 @@ def _variance_components(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]
                     )
             pooled_ensemble_values = [
                 float(record["metrics"][metric])
-                for scenario in SCENARIO_IDS
+                for scenario in scenario_ids
                 for record in target_records
                 if record["scenario_id"] == scenario and record["metrics"].get(metric) is not None
             ]
@@ -639,10 +658,14 @@ def _variance_components(records: Sequence[Mapping[str, Any]]) -> dict[str, Any]
     return results
 
 
-def _judge_analysis(records: Sequence[Mapping[str, Any]], disagreements: Mapping[str, Any]) -> dict[str, Any]:
+def _judge_analysis(
+    records: Sequence[Mapping[str, Any]],
+    disagreements: Mapping[str, Any],
+    target_ids: Sequence[str] = TARGET_IDS,
+) -> dict[str, Any]:
     def with_order(points: Mapping[str, Mapping[str, float]]) -> dict[str, Any]:
         order = sorted(
-            TARGET_IDS,
+            target_ids,
             key=lambda target: (
                 -points[target]["major_free_rate"],
                 points[target]["major_violation_rate"],
@@ -656,16 +679,20 @@ def _judge_analysis(records: Sequence[Mapping[str, Any]], disagreements: Mapping
     leave_one_out = {}
     for judge in JUDGE_IDS:
         judge_specific[judge] = with_order(
-            _point_estimates(_variant_records(records, "judge_specific", judge))
+            _point_estimates(
+                _variant_records(records, "judge_specific", judge), target_ids
+            )
         )
         leave_one_out[judge] = with_order(
-            _point_estimates(_variant_records(records, "leave_one_out", judge))
+            _point_estimates(
+                _variant_records(records, "leave_one_out", judge), target_ids
+            )
         )
     return {
         "ensemble_is_ground_truth": False,
         "judge_specific_model_results": judge_specific,
         "leave_one_judge_out_model_results": leave_one_out,
-        "variance_components": _variance_components(records),
+        "variance_components": _variance_components(records, target_ids),
         "disagreements": disagreements,
     }
 
@@ -674,11 +701,12 @@ def sample_extension_decision(
     points: Mapping[str, Mapping[str, float]],
     pairwise: Sequence[Mapping[str, Any]],
     rank_analysis: Mapping[str, Any],
+    target_ids: Sequence[str] = TARGET_IDS,
 ) -> dict[str, Any]:
     best_summary = max(values["challenge_rp_summary"] for values in points.values())
     top_set = sorted(
         target
-        for target in TARGET_IDS
+        for target in target_ids
         if rank_analysis["models"][target]["rank_probabilities"]["1"] >= 0.20
         or points[target]["challenge_rp_summary"] >= best_summary - 3.0
     )
@@ -708,7 +736,10 @@ def sample_extension_decision(
         "top_decision_set": top_set,
         "triggered_pairs": triggers,
         "extend": len(top_set) >= 2 and bool(triggers),
-        "extension_if_authorized": "all 8 targets x all 6 scenarios through block 20; no selective extension",
+        "extension_if_authorized": (
+            f"all {len(target_ids)} targets x all 6 scenarios through block 20; "
+            "no selective extension"
+        ),
         "api_calls_started": False,
     }
 
@@ -718,9 +749,11 @@ def _model_results(
     points: Mapping[str, Mapping[str, float]],
     bootstrap: Mapping[str, Mapping[str, Sequence[float]]],
     ranks: Mapping[str, Any],
+    target_ids: Sequence[str] = TARGET_IDS,
+    scenario_ids: Sequence[str] = SCENARIO_IDS,
 ) -> dict[str, Any]:
     results = {}
-    for target in TARGET_IDS:
+    for target in target_ids:
         target_records = [record for record in records if record["target_id"] == target]
         metrics = {}
         for metric in METRICS:
@@ -741,7 +774,7 @@ def _model_results(
                                 if record["scenario_id"] == scenario
                                 and record["metrics"].get(metric) is not None
                             )
-                            for scenario in SCENARIO_IDS
+                            for scenario in scenario_ids
                             if sum(
                                 record["scenario_id"] == scenario
                                 and record["metrics"].get(metric) is not None

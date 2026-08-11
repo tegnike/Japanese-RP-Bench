@@ -4,7 +4,7 @@
 案内です。現在の使い方や結果だけを知りたい場合は、履歴を読む必要はありません。
 
 - [リポジトリREADME](../README.md): 概要、現在の反復評価、実行方法
-- [OpenCode Go Challenge反復評価](opencode-challenge-repeatability-results-2026-07-28.md):
+- [Challenge反復評価](opencode-challenge-repeatability-results-2026-07-28.md):
   現在の主結果、95%区間、順位確率、Judge差
 - [単回評価プロトコル](benchmark-v2-production-protocol.md): 過去の15モデル点推定で固定した条件
 - [2026-07-25 Claude Fable 5追加評価](claude-fable-5-results-2026-07-25.md):
@@ -22,9 +22,9 @@
 
 ## 現在の扱い
 
-現在のREADMEとダッシュボードの主結果は、OpenCode Go 9モデル × Challenge 6シナリオ ×
-各10生成の540会話を、Judge v2.1で評価した反復評価です。生成分散を含む95%区間、順位確率、
-Judge感度、多重比較を報告します。
+現在のREADMEとダッシュボードの主結果は、OpenCode Go 10モデルと公式OpenAI APIの
+GPT-5.6 LunaをChallenge 6シナリオで各10生成した660会話の反復評価です。Judge v2.1による
+95%区間、順位確率、Judge感度、多重比較を報告します。
 
 2026-07-24〜25の15モデル評価は、同じ36シナリオと3 Judgeを完了しましたが、各モデル・
 各シナリオ1生成の点推定です。生成分散を推定できないため「正式結果」という位置付けを撤回し、
@@ -161,6 +161,18 @@ Qwen3.8 Maxを既存8モデルと同じ6シナリオ×10生成で追加した。
 810 Judge出力が欠損0で完了し、9モデル540会話として再解析した。Grok 4.5 JudgeはOpenCode Goの
 endpoint障害が継続したため、記録済み修正票に従い公式xAI APIを使用した。他の条件は固定した。
 点順位は8位、RP Summary 87.66、Major-free率63.3%で、全288指標別ペアの優位判定は0件だった。
+
+### 2026-08-10〜11: GPT-5.6 Luna・DeepSeek V4 Flashの10 block追加評価
+
+GPT-5.6 LunaとDeepSeek V4 Flashを、既存9モデルと同じ6シナリオ×10生成で追加した。
+Lunaは公式OpenAI Responses API、DeepSeek V4 Flashは中国ホスティングへopt-in済みの
+OpenCode Goを使用した。JudgeはGrok 4.5を公式xAI Responses API、Hy3とQwen3.7 Plusを
+OpenCode Goで実行した。
+
+120会話、540対象応答、1,620 Judge出力が欠損0で完了し、全10 blockの監査と完全性検証に
+合格した。11モデル660会話として再解析した結果、Lunaは点順位5位、RP Summary 89.99、
+Major-free率80.0%、DeepSeek V4 Flashは10位、86.62、56.7%だった。全440指標別ペアは
+保留で、優位・登録範囲内の同等はともに0件だった。
 
 ## 履歴文書を読む際の注意
 

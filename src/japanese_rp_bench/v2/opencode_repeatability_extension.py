@@ -1,4 +1,4 @@
-"""Run one-model extensions of the frozen OpenCode Challenge benchmark."""
+"""Run model extensions of the frozen OpenCode Challenge benchmark."""
 
 from __future__ import annotations
 
@@ -37,8 +37,6 @@ from japanese_rp_bench.v2.schemas import Conversation, SchemaError
 
 
 DEFAULT_PLAN = Path("configs/opencode_qwen38_repeatability_extension_2026-08-05.json")
-TARGET_ID = "opencode-go-qwen3.8-max"
-MODEL_ID = "qwen3.8-max"
 
 
 def _now() -> str:
@@ -54,6 +52,40 @@ def _load_plan(path: Path) -> dict[str, Any]:
     if not isinstance(plan, dict):
         raise SchemaError("Extension plan must be a JSON object")
     return plan
+
+
+def _target_ids(plan: Mapping[str, Any]) -> tuple[str, ...]:
+    targets = plan.get("targets")
+    if not isinstance(targets, list) or not targets:
+        raise SchemaError("Extension requires at least one target")
+    target_ids = tuple(str(value.get("id", "")) for value in targets)
+    if any(not target_id for target_id in target_ids) or len(set(target_ids)) != len(target_ids):
+        raise SchemaError("Extension target IDs must be non-empty and unique")
+    return target_ids
+
+
+def _expected_counts(repo: Path, plan: Mapping[str, Any]) -> dict[str, int]:
+    target_count = len(_target_ids(plan))
+    _, by_scenario = _load_packs(repo, plan)
+    target_responses_per_target = sum(
+        len(by_scenario[scenario_id].scenarios[scenario_id].user_messages)
+        for scenario_id in SCENARIO_IDS
+    )
+    registered_blocks = int((plan.get("design") or {}).get("registered_blocks", 0))
+    conversations_per_block = target_count * len(SCENARIO_IDS)
+    target_responses_per_block = target_count * target_responses_per_target
+    judge_outputs_per_block = target_responses_per_block * len(JUDGE_IDS)
+    return {
+        "registered_blocks": registered_blocks,
+        "targets_per_block": target_count,
+        "conversations_per_block": conversations_per_block,
+        "target_responses_per_block": target_responses_per_block,
+        "judge_outputs_per_block": judge_outputs_per_block,
+        "registered_conversations": conversations_per_block * registered_blocks,
+        "registered_target_responses": target_responses_per_block * registered_blocks,
+        "registered_judge_outputs": judge_outputs_per_block * registered_blocks,
+        "model_scenario_generation_cells": target_count * len(SCENARIO_IDS),
+    }
 
 
 def _load_judge_amendment(
@@ -143,7 +175,10 @@ def _apply_judge_amendment(
 def validate_plan(repo: Path, plan_path: Path, plan: Mapping[str, Any]) -> dict[str, Any]:
     if plan.get("schema_version") != "1.0":
         raise SchemaError("Unsupported repeatability extension schema")
-    if plan.get("status") != "preregistered_before_qwen38_target_or_judge_api_calls":
+    if plan.get("status") not in {
+        "preregistered_before_qwen38_target_or_judge_api_calls",
+        "preregistered_before_target_or_judge_api_calls",
+    }:
         raise SchemaError("Extension must be frozen before paid API calls")
     parent = plan.get("parent_experiment")
     if not isinstance(parent, Mapping):
@@ -155,17 +190,33 @@ def validate_plan(repo: Path, plan_path: Path, plan: Mapping[str, Any]) -> dict[
         source = repo / str(parent[path_key])
         if _sha256_file(source) != parent[hash_key]:
             raise SchemaError(f"Frozen parent hash mismatch: {source}")
+    published_path = parent.get("published_analysis_path")
+    published_sha256 = parent.get("published_analysis_sha256")
+    if published_path is not None:
+        if not published_sha256:
+            raise SchemaError("Published parent analysis requires a frozen hash")
+        source = repo / str(published_path)
+        if _sha256_file(source) != published_sha256:
+            raise SchemaError(f"Frozen published analysis hash mismatch: {source}")
 
     scenarios = tuple(str(value) for value in plan.get("challenge_scenario_ids", []))
     if scenarios != SCENARIO_IDS:
         raise SchemaError("Extension must use the exact six Challenge scenarios")
     _load_packs(repo, plan)
     targets = plan.get("targets")
-    if not isinstance(targets, list) or [value.get("id") for value in targets] != [TARGET_ID]:
-        raise SchemaError("Extension must contain only Qwen3.8 Max")
-    target = _validate_registered_reasoning(targets[0])
-    if target.model != MODEL_ID or target.reasoning != "none":
-        raise SchemaError("Qwen3.8 Max must use the frozen no-reasoning condition")
+    target_ids = _target_ids(plan)
+    parent_plan = _read_json(repo / str(parent["plan_path"]))
+    parent_target_ids = {str(value.get("id")) for value in parent_plan.get("targets", [])}
+    overlap = sorted(parent_target_ids.intersection(target_ids))
+    if overlap:
+        raise SchemaError(f"Extension targets already exist in the parent experiment: {overlap}")
+    if not isinstance(targets, list):
+        raise SchemaError("Extension targets must be a list")
+    for raw in targets:
+        _validate_registered_reasoning(raw)
+    target_pilot = plan.get("target_reasoning_pilot") or {}
+    if target_pilot.get("models") not in (None, []) or target_pilot.get("candidate_order") not in (None, []):
+        raise SchemaError("Extension targets must freeze reasoning before the protocol pilot")
     judges = plan.get("judges")
     if not isinstance(judges, list) or tuple(str(value.get("id")) for value in judges) != JUDGE_IDS:
         raise SchemaError("Extension must retain the exact three fixed Judges")
@@ -185,35 +236,52 @@ def validate_plan(repo: Path, plan_path: Path, plan: Mapping[str, Any]) -> dict[
 
     design = plan.get("design") or {}
     expected = plan.get("expected_outputs") or {}
-    if int(design.get("registered_blocks", 0)) != 10:
+    counts = _expected_counts(repo, plan)
+    if counts["registered_blocks"] != 10:
         raise SchemaError("Extension requires ten registered blocks")
-    if (
-        int(expected.get("registered_conversations", 0)) != 60
-        or int(expected.get("registered_target_responses", 0)) != 270
-        or int(expected.get("registered_judge_outputs", 0)) != 810
+    for key in (
+        "targets_per_block",
+        "conversations_per_block",
+        "target_responses_per_block",
+        "judge_outputs_per_block",
     ):
+        if int(design.get(key, 0)) != counts[key]:
+            raise SchemaError(f"Extension design count has drifted: {key}")
+    for key in (
+        "registered_conversations",
+        "registered_target_responses",
+        "registered_judge_outputs",
+        "model_scenario_generation_cells",
+    ):
+        if int(expected.get(key, 0)) != counts[key]:
+            raise SchemaError(f"Extension expected output count has drifted: {key}")
+    if int(expected.get("generations_per_cell", 0)) != 10:
         raise SchemaError("Extension expected output counts have drifted")
     v21_path = repo / str(parent["judge_v21_plan_path"])
     rubric = resolve_v21_rubric(repo, _read_json(v21_path))
     if rubric.get("version") != judge_policy["rubric_version"]:
         raise SchemaError("Resolved Judge rubric version has drifted")
-    return {
+    result = {
         "status": "valid",
         "experiment_id": plan["experiment_id"],
-        "target": TARGET_ID,
+        "targets": list(target_ids),
         "blocks": 10,
-        "conversations": 60,
-        "target_responses": 270,
-        "judge_outputs": 810,
+        "conversations": counts["registered_conversations"],
+        "target_responses": counts["registered_target_responses"],
+        "judge_outputs": counts["registered_judge_outputs"],
         "rubric_version": rubric["version"],
         "plan_sha256": _sha256_file(plan_path),
     }
+    if len(target_ids) == 1:
+        result["target"] = target_ids[0]
+    return result
 
 
 def build_schedule(repo: Path, plan: Mapping[str, Any]) -> dict[str, Any]:
     _, by_scenario = _load_packs(repo, plan)
     keys = [
-        "|".join((TARGET_ID, by_scenario[scenario_id].id, scenario_id))
+        "|".join((target_id, by_scenario[scenario_id].id, scenario_id))
+        for target_id in _target_ids(plan)
         for scenario_id in SCENARIO_IDS
     ]
     seed = int(plan["design"]["randomization"]["seed"])
@@ -238,7 +306,11 @@ def prepare(repo: Path, plan_path: Path, output: Path, model_snapshot: Path) -> 
     plan = _load_plan(plan_path)
     validation = validate_plan(repo, plan_path, plan)
     snapshot = _read_json(model_snapshot)
-    required = {MODEL_ID, *(str(value["model"]) for value in plan["judges"])}
+    required = {
+        str(value["model"])
+        for value in [*plan["targets"], *plan["judges"]]
+        if str(value.get("provider")) == "opencode_go"
+    }
     available = {str(value) for value in snapshot.get("model_ids", [])}
     missing = sorted(required - available)
     if missing:
@@ -300,7 +372,9 @@ def _runtime(
     parent = plan["parent_experiment"]
     v21_plan = _read_json(repo / str(parent["judge_v21_plan_path"]))
     config["evaluation"]["challenge_judge_rubric"] = resolve_v21_rubric(repo, v21_plan)
-    config["notes"].append("Single-model Qwen3.8 Max extension; judgments use v2.1 directly.")
+    config["notes"].append(
+        f"{len(_target_ids(plan))}-model repeatability extension; judgments use v2.1 directly."
+    )
     if amendment_path is not None and amendment is not None:
         _apply_judge_amendment(config, amendment_path, amendment)
     return config
@@ -398,6 +472,8 @@ def _run(
         if workers != 1:
             raise SchemaError("Paid xAI Judge execution requires workers=1")
         _record_judge_amendment(output, amendment_path, amendment)
+    elif any(str(value.get("provider")) == "xai" for value in plan["judges"]) and workers != 1:
+        raise SchemaError("Paid xAI Judge execution requires workers=1")
     if block > 0:
         pilot = _read_json(output / "protocol-pilot" / "audit.json")
         if pilot.get("passed") is not True:
@@ -465,10 +541,10 @@ def verify(repo: Path, plan_path: Path, output: Path) -> dict[str, Any]:
         "judge_outputs": sum(int(value.get("judge_outputs", 0)) for value in audits),
         "expected": plan["expected_outputs"],
     }
-    result["passed"] = result["passed"] and (
-        result["conversations"] == 60
-        and result["target_responses"] == 270
-        and result["judge_outputs"] == 810
+    expected = plan["expected_outputs"]
+    result["passed"] = result["passed"] and all(
+        int(result[key]) == int(expected[f"registered_{key}"])
+        for key in ("conversations", "target_responses", "judge_outputs")
     )
     _write_json(output / "completeness-report.json", result)
     manifest["completeness_report"] = {
@@ -519,13 +595,23 @@ def run_single_judge(
         raise SchemaError(f"Unknown fixed Judge: {judge_id}")
     if amended_spec is not None:
         judges[judge_id] = amended_spec
+    if judges[judge_id].provider == "xai" and workers != 1:
+        raise SchemaError("Paid xAI Judge execution requires workers=1")
     run_root = output / ("protocol-pilot/run" if block == 0 else f"blocks/{block_id}")
     run_manifest = _read_json(run_root / "manifest.json")
     run_fingerprint = str(run_manifest["run_fingerprint"])
     _, by_scenario = _load_packs(repo, plan)
-    conversation_paths = sorted((run_root / "conversations" / TARGET_ID).glob("*.json"))
-    if len(conversation_paths) != 6:
-        raise SchemaError(f"Expected six frozen conversations for {block_id}")
+    target_ids = _target_ids(plan)
+    conversation_paths = sorted(
+        path
+        for target_id in target_ids
+        for path in (run_root / "conversations" / target_id).glob("*.json")
+    )
+    expected_counts = _expected_counts(repo, plan)
+    if len(conversation_paths) != expected_counts["conversations_per_block"]:
+        raise SchemaError(
+            f"Expected {expected_counts['conversations_per_block']} frozen conversations for {block_id}"
+        )
     loaded_conversations = {
         path: Conversation.from_dict(_read_json(path)) for path in conversation_paths
     }
@@ -543,8 +629,7 @@ def run_single_judge(
         judgment_path = (
             run_root
             / "judgments"
-            / TARGET_ID
-            / conversation_path.with_suffix(".jsonl").name
+            / conversation_path.relative_to(run_root / "conversations").with_suffix(".jsonl")
         )
         _generate_judgments(
             judgment_path,
@@ -595,14 +680,15 @@ def run_single_judge(
             * judges[judge_id].output_price_per_million
         ) / 1_000_000
     new_completed = completed - before_completed
-    passed = new_completed == 1 if probe_one else completed == 27
+    expected_judgments = expected_counts["target_responses_per_block"]
+    passed = new_completed == 1 if probe_one else completed == expected_judgments
     result = {
         "schema_version": "1.0",
         "updated_at": _now(),
         "block": block_id,
         "judge_id": judge_id,
         "completed": completed,
-        "expected": 27,
+        "expected": expected_judgments,
         "new_completed": new_completed,
         "mode": "single-paid-call-probe" if probe_one else "full-judge-resume",
         "passed": passed,

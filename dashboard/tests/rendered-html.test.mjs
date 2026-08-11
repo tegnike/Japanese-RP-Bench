@@ -35,6 +35,8 @@ test("server-renders the benchmark dashboard", async () => {
   assert.match(html, /Hy3/);
   assert.match(html, /Qwen3\.7 Max/);
   assert.match(html, /Qwen3\.8 Max/);
+  assert.match(html, /GPT-5\.6 Luna/);
+  assert.match(html, /DeepSeek V4 Flash/);
   assert.match(html, /MiMo V2\.5 Pro/);
   assert.match(html, /Challenge RP Summary/);
   assert.match(html, /Major-free率/);
@@ -42,11 +44,11 @@ test("server-renders the benchmark dashboard", async () => {
   assert.match(html, /aria-label="表示する評価指標"/);
   assert.doesNotMatch(
     html,
-    /正式順位|GPT-5\.6 Luna|Claude Fable 5|REPEATED BENCHMARK|EXPLORE THE RESULTS|codex-preview|react-loading-skeleton|Your site is taking shape/,
+    /正式順位|Claude Fable 5|REPEATED BENCHMARK|EXPLORE THE RESULTS|codex-preview|react-loading-skeleton|Your site is taking shape/,
   );
 });
 
-test("ships nine repeated-evaluation models with uncertainty metadata", async () => {
+test("ships eleven repeated-evaluation models with uncertainty metadata", async () => {
   const data = await readFile(new URL("../app/data.ts", import.meta.url), "utf8");
   const dashboard = await readFile(
     new URL("../app/dashboard.tsx", import.meta.url),
@@ -57,16 +59,16 @@ test("ships nine repeated-evaluation models with uncertainty metadata", async ()
     "utf8",
   );
 
-  assert.match(data, /modelCount:\s*9/);
+  assert.match(data, /modelCount:\s*11/);
   assert.match(data, /scenariosPerModel:\s*6/);
   assert.match(data, /generationsPerScenario:\s*10/);
   assert.match(data, /conversationsPerModel:\s*60/);
   assert.match(data, /judgeCount:\s*3/);
-  assert.match(data, /judgeOutputs:\s*7290/);
-  assert.equal((data.match(/\n\s+rank:\s+\d+,/g) ?? []).length, 9);
-  assert.equal((data.match(/\n\s+summary:\s+[\d.]+,/g) ?? []).length, 9);
-  assert.equal((data.match(/\n\s+summaryCi95:\s*\[\d/g) ?? []).length, 9);
-  assert.equal((data.match(/\n\s+firstPlaceProbability:\s+[\d.]+,/g) ?? []).length, 9);
+  assert.match(data, /judgeOutputs:\s*8910/);
+  assert.equal((data.match(/\n\s+rank:\s+\d+,/g) ?? []).length, 11);
+  assert.equal((data.match(/\n\s+summary:\s+[\d.]+,/g) ?? []).length, 11);
+  assert.equal((data.match(/\n\s+summaryCi95:\s*\[\d/g) ?? []).length, 11);
+  assert.equal((data.match(/\n\s+firstPlaceProbability:\s+[\d.]+,/g) ?? []).length, 11);
   assert.match(dashboard, /metricKeys\.map/);
   assert.match(
     dashboard,
