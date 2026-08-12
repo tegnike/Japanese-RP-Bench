@@ -49,6 +49,9 @@ ROBUSTNESS_SCENARIOS = (
 DISPLAY_NAMES = {
     "opencode-go-grok-4.5": "Grok 4.5",
     "opencode-go-hy3": "Hy3",
+    "opencode-go-kimi-k2.6": "Kimi K2.6",
+    "opencode-go-minimax-m2.7": "MiniMax M2.7",
+    "opencode-go-qwen3.7-plus": "Qwen3.7 Plus",
     "opencode-go-qwen3.7-max": "Qwen3.7 Max",
     "opencode-go-kimi-k3": "Kimi K3",
     "opencode-go-deepseek-v4-pro": "DeepSeek V4 Pro",

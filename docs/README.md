@@ -8,9 +8,9 @@ Japanese-RP-Benchには、現行仕様、実行ガイド、日付時点の結果
 | 目的 | 最初に読む文書 | 次に読む文書 |
 |---|---|---|
 | ベンチマークの概要を知る | [リポジトリREADME](../README.md) | [v2設計概要](benchmark-v2.md) |
-| 最新の主結果を確認する | [Challenge反復評価](opencode-challenge-repeatability-results-2026-07-28.md) | [リポジトリREADME](../README.md) |
+| 最新の主結果を確認する | [14モデル統合結果](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md) | [リポジトリREADME](../README.md) |
 | 過去の単回15モデル評価を確認する | [評価履歴](evaluation-history.md) | [2026-07-25 GPT-5.6 Terra・Luna追加評価](gpt-5.6-terra-luna-results-2026-07-25.md) |
-| 結果を正しく解釈する | [Challenge反復評価](opencode-challenge-repeatability-results-2026-07-28.md) | [指標定義](metrics.md) |
+| 結果を正しく解釈する | [14モデル統合結果](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md) | [指標定義](metrics.md) |
 | Challenge反復評価の計画を確認する | [OpenCode Go Challenge反復評価計画](opencode-challenge-repeatability-plan-2026-07-27.md) | [指標定義](metrics.md) |
 | Challenge Judgeの問題と修正版を確認する | [OpenCode Challenge Judge監査 v2](opencode-judge-audit-v2-2026-07-28.md) | [Challenge反復評価計画](opencode-challenge-repeatability-plan-2026-07-27.md) |
 | Challenge Judge v2の再評価結果を確認する | [OpenCode Challenge Judge監査 v2結果](opencode-judge-audit-v2-results-2026-07-28.md) | [Judge監査 v2仕様](opencode-judge-audit-v2-2026-07-28.md) |
@@ -37,7 +37,8 @@ Japanese-RP-Benchには、現行仕様、実行ガイド、日付時点の結果
 | [`opencode-judge-audit-v2-2026-07-28.md`](opencode-judge-audit-v2-2026-07-28.md) | 保存済み83重大不一致のオフライン監査、修正版Judgeルーブリック、再Judge範囲 |
 | [`opencode-judge-audit-v2-results-2026-07-28.md`](opencode-judge-audit-v2-results-2026-07-28.md) | contrast 24/24と保存済み83重大不一致のv2再Judge結果 |
 | [`opencode-judge-audit-v21-2026-07-29.md`](opencode-judge-audit-v21-2026-07-29.md) | 残存15件の3分類、v2.1の限定修正、54/54 contrast、全体再Judge条件 |
-| [`opencode-challenge-repeatability-results-2026-07-28.md`](opencode-challenge-repeatability-results-2026-07-28.md) | 現在の主結果。11モデル660会話、v2.1の8,910 Judge出力、区間、順位確率、全ペア比較 |
+| [`opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md`](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md) | **現在の主結果**。14モデル840会話、v2.1の11,340 Judge出力、区間、順位確率、91ペア比較 |
+| [`opencode-challenge-repeatability-results-2026-07-28.md`](opencode-challenge-repeatability-results-2026-07-28.md) | 履歴結果。11モデル660会話、v2.1の8,910 Judge出力 |
 | [`role_packs/README.md`](../role_packs/README.md) | Role Packの構造、各フィールド、作成・検証手順 |
 | [`configs/README.md`](../configs/README.md) | 現行設定、履歴用設定、補助スクリプトの使い分け |
 
@@ -45,7 +46,7 @@ Japanese-RP-Benchには、現行仕様、実行ガイド、日付時点の結果
 
 | 文書 | 状態 |
 |---|---|
-| [`opencode-challenge-repeatability-results-2026-07-28.md`](opencode-challenge-repeatability-results-2026-07-28.md) | **現在の主結果**。11モデル×6シナリオ×10生成、v2.1で8,910 Judge出力完了 |
+| [`opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md`](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md) | **現在の主結果**。14モデル×6シナリオ×10生成、v2.1で11,340 Judge出力完了 |
 | [`luna-deepseek-flash-repeatability-extension-plan-2026-08-10.md`](luna-deepseek-flash-repeatability-extension-plan-2026-08-10.md) | GPT-5.6 Luna・DeepSeek V4 Flash追加評価の事前登録、API経路、完全性条件 |
 | [`kimi-minimax-qwen-plus-repeatability-extension-plan-2026-08-11.md`](kimi-minimax-qwen-plus-repeatability-extension-plan-2026-08-11.md) | Kimi K2.6・MiniMax M2.7・Qwen3.7 Plus追加評価の事前登録、重複Judge注記、完全性条件 |
 | [`gpt-5.6-terra-luna-results-2026-07-25.md`](gpt-5.6-terra-luna-results-2026-07-25.md) | 過去の単回15モデル評価を構成した追加結果 |

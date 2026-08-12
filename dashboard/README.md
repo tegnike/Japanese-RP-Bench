@@ -21,7 +21,7 @@ npm run dev
 npm test
 ```
 
-現在の同梱データは、2026-08-11更新のChallenge反復評価です。
-11モデル × 6シナリオ × 10生成の660会話を3 Judgeで評価し、8,910 Judge出力を
+現在の同梱データは、2026-08-12更新のChallenge反復評価です。
+14モデル × 6シナリオ × 10生成の840会話を3 Judgeで評価し、11,340 Judge出力を
 欠損0で収録しています。元データと順位ルールは、リポジトリ直下の`README.md`と
-`docs/opencode-challenge-repeatability-results-2026-07-28.md`に記録しています。
+`docs/opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md`に記録しています。

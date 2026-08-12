@@ -4,8 +4,10 @@
 案内です。現在の使い方や結果だけを知りたい場合は、履歴を読む必要はありません。
 
 - [リポジトリREADME](../README.md): 概要、現在の反復評価、実行方法
-- [Challenge反復評価](opencode-challenge-repeatability-results-2026-07-28.md):
-  現在の主結果、95%区間、順位確率、Judge差
+- [14モデル統合結果](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md):
+  現在の主結果、95%区間、順位確率、Judge差、重複Judgeの制約
+- [Challenge反復評価（11モデル）](opencode-challenge-repeatability-results-2026-07-28.md):
+  旧主結果。11モデル時点の95%区間、順位確率、Judge差
 - [単回評価プロトコル](benchmark-v2-production-protocol.md): 過去の15モデル点推定で固定した条件
 - [2026-07-25 Claude Fable 5追加評価](claude-fable-5-results-2026-07-25.md):
   1件を5回拒否後に除外し、残り35/36を完了した参考結果
@@ -22,9 +24,10 @@
 
 ## 現在の扱い
 
-現在のREADMEとダッシュボードの主結果は、OpenCode Go 10モデルと公式OpenAI APIの
-GPT-5.6 LunaをChallenge 6シナリオで各10生成した660会話の反復評価です。Judge v2.1による
-95%区間、順位確率、Judge感度、多重比較を報告します。
+現在のREADMEとダッシュボードの主結果は、OpenCode Go 13モデルと公式OpenAI APIの
+GPT-5.6 LunaをChallenge 6シナリオで各10生成した840会話の反復評価です。Judge v2.1による
+95%区間、順位確率、Judge感度、多重比較を報告します。Qwen3.7 Plusは対象とJudgeを兼ねるため、
+Judge別およびleave-one-judge-outの感度分析を併記します。
 
 2026-07-24〜25の15モデル評価は、同じ36シナリオと3 Judgeを完了しましたが、各モデル・
 各シナリオ1生成の点推定です。生成分散を推定できないため「正式結果」という位置付けを撤回し、
@@ -173,6 +176,21 @@ OpenCode Goで実行した。
 合格した。11モデル660会話として再解析した結果、Lunaは点順位5位、RP Summary 89.99、
 Major-free率80.0%、DeepSeek V4 Flashは10位、86.62、56.7%だった。全440指標別ペアは
 保留で、優位・登録範囲内の同等はともに0件だった。
+
+### 2026-08-11〜12: Kimi K2.6・MiniMax M2.7・Qwen3.7 Plusの10 block追加評価
+
+既存11モデルと同じChallenge 6シナリオ×10生成で3モデルを追加し、10 blockをworkers=1で完了した。
+protocol pilotは18会話・81対象応答・243 Judge出力、本実行は180会話・810対象応答・2,430 Judge出力で、
+いずれもv2.1、欠損0、失敗0の監査に合格した。Grok 4.5 Judgeは公式xAI Responses APIを使い、
+Hy3とQwen3.7 Plus JudgeはOpenCode Goを使った。Qwen3.7 Plusは評価対象とJudgeが重複するため、
+自己系列を含む集計であることを結果文書に明記した。
+
+親11モデル解析SHA-256 `671bb9dfb3dd356e4d36291454ce5618221782e8be42c9bcfd74ae6f2eae666b`を照合し、
+14モデル840会話として10,000回bootstrap、全91ペア×8指標のHolm補正で統合した。点順位はGrok 4.5、
+Kimi K2.6、Hy3の順で、728比較のうち優位27件、登録範囲内の同等1件、保留700件だった。
+定価換算はpilotを含めて$16.612442で、provider返却の実費は全呼び出しで未提供だった。
+詳細な数値、Judge感度、成果物hashは
+[2026-08-12 14モデル統合結果](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md)に保存している。
 
 ## 履歴文書を読む際の注意
 
