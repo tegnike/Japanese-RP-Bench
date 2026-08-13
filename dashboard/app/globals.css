@@ -390,6 +390,10 @@ select {
   background: #917ef5;
 }
 
+.provider-xai {
+  background: #f2f4f8;
+}
+
 .chart-bar-area {
   position: relative;
   height: 16px;
@@ -430,6 +434,10 @@ select {
 
 .provider-bg-opencode {
   background: #7b6bd4;
+}
+
+.provider-bg-xai {
+  background: #cbd1db;
 }
 
 .chart-value {

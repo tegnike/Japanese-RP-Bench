@@ -311,7 +311,7 @@ export function EvaluationGuide() {
             <span>ブラインドJudge</span>
           </div>
           <div>
-            <strong>11,340</strong>
+            <strong>12,150</strong>
             <span>Judge出力・欠損0</span>
           </div>
         </div>
@@ -603,12 +603,12 @@ export function EvaluationGuide() {
             </div>
             <b>×</b>
             <div>
-              <strong>14 models</strong>
-              <span>840会話</span>
+              <strong>15 models</strong>
+              <span>900会話</span>
             </div>
             <b>→</b>
             <div className="repeat-result">
-              <strong>3,780応答</strong>
+              <strong>4,050応答</strong>
               <span>会話が独立標本</span>
             </div>
           </div>
@@ -667,15 +667,15 @@ export function EvaluationGuide() {
             <h2 id="limits-heading">LLM Judgeに関する限界</h2>
           </div>
           <div className="limit-stat">
-            <strong>653</strong>
+            <strong>662</strong>
             <span>pass / failの大きな不一致</span>
           </div>
           <div className="limit-stat">
-            <strong>292 / 840</strong>
+            <strong>299 / 900</strong>
             <span>大きな不一致を含む会話</span>
           </div>
           <div className="limit-stat">
-            <strong>27 / 728</strong>
+            <strong>30 / 840</strong>
             <span>統計条件を満たした優位比較</span>
           </div>
           <p>

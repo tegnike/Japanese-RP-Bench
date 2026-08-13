@@ -4,7 +4,7 @@
 案内です。現在の使い方や結果だけを知りたい場合は、履歴を読む必要はありません。
 
 - [リポジトリREADME](../README.md): 概要、現在の反復評価、実行方法
-- [14モデル統合結果](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md):
+- [15モデル統合結果](grok46-repeatability-results-2026-08-13.md):
   現在の主結果、95%区間、順位確率、Judge差、重複Judgeの制約
 - [Challenge反復評価（11モデル）](opencode-challenge-repeatability-results-2026-07-28.md):
   旧主結果。11モデル時点の95%区間、順位確率、Judge差
@@ -24,8 +24,8 @@
 
 ## 現在の扱い
 
-現在のREADMEとダッシュボードの主結果は、OpenCode Go 13モデルと公式OpenAI APIの
-GPT-5.6 LunaをChallenge 6シナリオで各10生成した840会話の反復評価です。Judge v2.1による
+現在のREADMEとダッシュボードの主結果は、OpenCode Go 13モデル、公式OpenAI APIの
+GPT-5.6 Luna、公式xAI APIのGrok 4.6をChallenge 6シナリオで各10生成した900会話の反復評価です。Judge v2.1による
 95%区間、順位確率、Judge感度、多重比較を報告します。Qwen3.7 Plusは対象とJudgeを兼ねるため、
 Judge別およびleave-one-judge-outの感度分析を併記します。
 
@@ -191,6 +191,20 @@ Kimi K2.6、Hy3の順で、728比較のうち優位27件、登録範囲内の同
 定価換算はpilotを含めて$16.612442で、provider返却の実費は全呼び出しで未提供だった。
 詳細な数値、Judge感度、成果物hashは
 [2026-08-12 14モデル統合結果](opencode-kimi-minimax-qwen-plus-repeatability-results-2026-08-12.md)に保存している。
+
+### 2026-08-13: Grok 4.6の10 block追加評価
+
+xAI公式Responses APIのGrok 4.6を既存14モデルと同じChallenge 6シナリオ×10生成で追加した。
+Grok 4.5 Judgeは最初にOpenCode Goへ認証済み最小生成を行い、Hy3が成功する同条件で
+`HTTP 503: Endpoint is unavailable`だったため、事前登録どおりxAI公式APIへ切り替えた。
+protocol pilotは6会話・27対象応答・81 Judge出力、本実行は60会話・270対象応答・810 Judge出力で、
+いずれもv2.1、欠損0で監査に合格した。
+
+親14モデル解析SHA-256 `156e15fe7e3f5585ee544a1f99fca8108685582b8242063596a6f115e380eab6`を照合し、
+15モデル900会話として10,000回bootstrap、全105ペア×8指標のHolm補正で統合した。Grok 4.6は
+点順位2位、1位確率41.37%だったが、Grok 4.5とのRP Summary比較は保留である。840比較のうち
+優位30件、登録範囲内の同等6件、保留804件だった。詳細は
+[2026-08-13 15モデル統合結果](grok46-repeatability-results-2026-08-13.md)に保存している。
 
 ## 履歴文書を読む際の注意
 

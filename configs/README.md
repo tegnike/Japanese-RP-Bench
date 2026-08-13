@@ -19,6 +19,7 @@
 | [`opencode_qwen38_repeatability_extension_2026-08-05.json`](opencode_qwen38_repeatability_extension_2026-08-05.json) | 現在の8モデルと同条件でQwen3.8 Maxだけを6シナリオ×10生成し、Judge v2.1で追加評価する事前登録 |
 | [`opencode_luna_deepseek_flash_repeatability_extension_2026-08-10.json`](opencode_luna_deepseek_flash_repeatability_extension_2026-08-10.json) | 現在の9モデルと同条件でGPT-5.6 LunaとDeepSeek V4 Flashを各6シナリオ×10生成し、Grokだけ公式xAI APIでJudgeする事前登録 |
 | [`opencode_kimi_minimax_qwen_plus_repeatability_extension_2026-08-11.json`](opencode_kimi_minimax_qwen_plus_repeatability_extension_2026-08-11.json) | 完了済み追加評価。11モデルと同条件でKimi K2.6、MiniMax M2.7、Qwen3.7 Plusを各6シナリオ×10生成し、14モデルへ統合 |
+| [`grok46_repeatability_extension_2026-08-12.json`](grok46_repeatability_extension_2026-08-12.json) | 完了済み追加評価。14モデルと同条件でxAI公式APIのGrok 4.6を6シナリオ×10生成し、Grok 4.5 JudgeのOpenCode Go実確認とxAI fallbackを固定 |
 
 `benchmark_full.yaml`と`benchmark_opencode_go_candidates.yaml`は、過去の15モデル単回評価を
 構成した入口です。現在の主結果へ追加する場合は、単回runを混ぜず、反復評価計画に同じモデル・

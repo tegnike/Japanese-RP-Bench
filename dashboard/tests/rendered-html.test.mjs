@@ -32,6 +32,7 @@ test("server-renders the benchmark dashboard", async () => {
   assert.match(html, /<title>Japanese-RP-Bench v2 — 反復評価<\/title>/i);
   assert.match(html, /日本語ロールプレイLLM 反復評価/);
   assert.match(html, /Grok 4\.5/);
+  assert.match(html, /Grok 4\.6/);
   assert.match(html, /Kimi K2\.6/);
   assert.match(html, /Hy3/);
   assert.match(html, /MiniMax M2\.7/);
@@ -74,7 +75,7 @@ test("server-renders the evaluation methodology page", async () => {
   );
 });
 
-test("ships fourteen repeated-evaluation models with uncertainty metadata", async () => {
+test("ships fifteen repeated-evaluation models with uncertainty metadata", async () => {
   const data = await readFile(new URL("../app/data.ts", import.meta.url), "utf8");
   const dashboard = await readFile(
     new URL("../app/dashboard.tsx", import.meta.url),
@@ -85,16 +86,16 @@ test("ships fourteen repeated-evaluation models with uncertainty metadata", asyn
     "utf8",
   );
 
-  assert.match(data, /modelCount:\s*14/);
+  assert.match(data, /modelCount:\s*15/);
   assert.match(data, /scenariosPerModel:\s*6/);
   assert.match(data, /generationsPerScenario:\s*10/);
   assert.match(data, /conversationsPerModel:\s*60/);
   assert.match(data, /judgeCount:\s*3/);
-  assert.match(data, /judgeOutputs:\s*11340/);
-  assert.equal((data.match(/\n\s+rank:\s+\d+,/g) ?? []).length, 14);
-  assert.equal((data.match(/\n\s+summary:\s+[\d.]+,/g) ?? []).length, 14);
-  assert.equal((data.match(/\n\s+summaryCi95:\s*\[\d/g) ?? []).length, 14);
-  assert.equal((data.match(/\n\s+firstPlaceProbability:\s+[\d.]+,/g) ?? []).length, 14);
+  assert.match(data, /judgeOutputs:\s*12150/);
+  assert.equal((data.match(/\n\s+rank:\s+\d+,/g) ?? []).length, 15);
+  assert.equal((data.match(/\n\s+summary:\s+[\d.]+,/g) ?? []).length, 15);
+  assert.equal((data.match(/\n\s+summaryCi95:\s*\[\d/g) ?? []).length, 15);
+  assert.equal((data.match(/\n\s+firstPlaceProbability:\s+[\d.]+,/g) ?? []).length, 15);
   assert.match(dashboard, /metricKeys\.map/);
   assert.match(
     dashboard,

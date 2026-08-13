@@ -50,6 +50,9 @@ THREE_MODEL_EXTENSION_PLAN_PATH = (
     / "configs"
     / "opencode_kimi_minimax_qwen_plus_repeatability_extension_2026-08-11.json"
 )
+GROK46_EXTENSION_PLAN_PATH = (
+    REPO / "configs" / "grok46_repeatability_extension_2026-08-12.json"
+)
 
 
 class OpenCodeChallengeRepeatabilityTests(unittest.TestCase):
@@ -149,6 +152,30 @@ class OpenCodeChallengeRepeatabilityTests(unittest.TestCase):
         self.assertEqual(
             plan["judge_policy"]["target_judge_overlap_acknowledged"],
             ["opencode-go-qwen3.7-plus|judge-opencode-qwen3.7-plus"],
+        )
+
+    def test_grok46_extension_freezes_xai_target_and_fallback_judge_route(self) -> None:
+        plan = json.loads(GROK46_EXTENSION_PLAN_PATH.read_text(encoding="utf-8"))
+
+        result = validate_extension_plan(REPO, GROK46_EXTENSION_PLAN_PATH, plan)
+        schedule = build_extension_schedule(REPO, plan)
+
+        self.assertEqual(result["target"], "xai-grok-4.6")
+        self.assertEqual(result["conversations"], 60)
+        self.assertEqual(result["target_responses"], 270)
+        self.assertEqual(result["judge_outputs"], 810)
+        self.assertTrue(all(len(jobs) == len(set(jobs)) == 6 for jobs in schedule["blocks"].values()))
+        self.assertEqual(
+            (plan["targets"][0]["provider"], plan["targets"][0]["model"]),
+            ("xai", "grok-4.6"),
+        )
+        self.assertEqual(
+            (plan["judges"][0]["provider"], plan["judges"][0]["model"]),
+            ("xai", "grok-4.5"),
+        )
+        self.assertEqual(
+            plan["technical_route_check"]["opencode_go_grok_4_5"],
+            "http_503|Endpoint is unavailable",
         )
 
     def test_combined_analysis_weights_parent_and_extension_judge_agreement(self) -> None:

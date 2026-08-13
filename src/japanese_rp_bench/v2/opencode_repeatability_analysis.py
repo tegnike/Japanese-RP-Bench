@@ -47,6 +47,7 @@ ROBUSTNESS_SCENARIOS = (
     "nikechan_adversarial",
 )
 DISPLAY_NAMES = {
+    "xai-grok-4.6": "Grok 4.6",
     "opencode-go-grok-4.5": "Grok 4.5",
     "opencode-go-hy3": "Hy3",
     "opencode-go-kimi-k2.6": "Kimi K2.6",
